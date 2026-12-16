@@ -93,10 +93,16 @@ export function pagina({ titulo, usuario, atual, url = atual ?? "", conteudo, me
 }
 
 /** Título da página, caminho (Operação / Painel) e botão de ação à direita. */
+/**
+ * Topo da tela. No celular, a barra (voltar, se houver, e título) fica fixa no alto como
+ * num aplicativo, e a ação desce para o conteúdo; no computador, tudo numa linha.
+ */
 export function cabecalho({ titulo, caminho, acao, voltar }) {
   return html`<header class="cabecalho">
-    ${voltar ? html`<a href="${voltar}" class="botao-icone voltar" aria-label="Voltar">${icone("voltar")}</a>` : ""}
-    <div class="cabecalho-texto"><h1>${titulo}</h1>${caminho ? html`<p class="caminho">${caminho}</p>` : ""}</div>
+    <div class="cabecalho-barra">
+      ${voltar ? html`<a href="${voltar}" class="botao-icone voltar" aria-label="Voltar">${icone("voltar")}</a>` : ""}
+      <div class="cabecalho-texto"><h1>${titulo}</h1>${caminho ? html`<p class="caminho">${caminho}</p>` : ""}</div>
+    </div>
     ${acao ? html`<div class="cabecalho-acao">${acao}</div>` : ""}
   </header>`;
 }

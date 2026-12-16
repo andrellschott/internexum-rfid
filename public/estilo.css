@@ -94,14 +94,22 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .cabecalho-texto { flex: 1; min-width: 0; }
 .cabecalho h1 { font-size: 22px; font-weight: 700; letter-spacing: -0.01em; }
 .caminho { font-size: 12.5px; color: var(--texto-2); }
-/* celular: título numa linha, caminho cortado com "…", botão de ação inteiro embaixo */
+.cabecalho-barra { display: flex; align-items: center; gap: 12px; flex: 1; min-width: 0; }
 @media (max-width: 899px) {
-  .cabecalho { gap: 4px 8px; }
-  .cabecalho h1 { font-size: 20px; line-height: 1.25; }
-  .cabecalho .caminho { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .cabecalho .voltar { margin-left: -8px; }
-  .cabecalho-acao { flex-basis: 100%; margin-top: 8px; }
+  /* barra de aplicativo: fixa no alto, de ponta a ponta */
+  .cabecalho { display: contents; }
+  .cabecalho-barra {
+    position: sticky; top: 0; z-index: 30; order: -1; /* acima até da mensagem de ok/erro */
+    margin: -16px -16px 0; padding: calc(10px + env(safe-area-inset-top)) 16px 10px;
+    min-height: 56px; gap: 10px;
+    background: rgba(255, 255, 255, 0.94); backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--linha);
+  }
+  .cabecalho h1 { font-size: 17px; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .cabecalho .caminho { font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .cabecalho .voltar { margin-left: -8px; flex: none; }
   .cabecalho-acao .botao { width: 100%; }
+  .cabecalho-acao:not(:has(> :not(.so-computador-inline))) { display: none; } /* só tinha ação de computador */
 }
 .titulo-secao { font-size: 15px; font-weight: 600; }
 
