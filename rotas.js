@@ -88,7 +88,7 @@ export function registrarRotas(app, { Router, entrar, sair }) {
   app.get("/ler", exigirLogin, (req, res) => res.send(render(req, { titulo: "Ler tag", conteudo: telas.telaLer({}) })));
 
   app.post("/ler", exigirLogin, (req, res) => {
-    const lido = regras.identificarTag(req.body.codigo);
+    const lido = regras.identificarTag(req.body.teste || req.body.codigo); // "teste": botões de código de teste
     if (lido.tipo === "posicao") return res.redirect(`/posicao/${lido.id}`);
     if (lido.tipo === "peca" && lido.posicaoId) return res.redirect(`/posicao/${lido.posicaoId}`);
     const erro = {

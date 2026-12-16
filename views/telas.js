@@ -65,12 +65,23 @@ export function telaPainel({ itens, resumo, filtro, usuario }) {
     })}`;
 }
 
+/** Atalhos da tela Ler tag para testar sem uma tag na mão (posições da demonstração). */
+const CODIGOS_TESTE = [
+  ["P-0001", "Eixo principal, vencida"],
+  ["P-0003", "Filtro hidráulico, em dia"],
+  ["04A00006", "Tag do Tensionador"],
+];
+
 export function telaLer({ erro }) {
   return html`
     ${cabecalho({ titulo: "Ler tag", caminho: "Operação / Ler tag" })}
     <form method="post" action="/ler" class="cartao formulario estreito centro">
       ${erro ? html`<p class="aviso erro" role="alert">${erro}</p>` : ""}
       ${leitorTag({ titulo: "Aproxime o celular da tag da posição ou da peça" })}
+      <div class="codigos-teste">
+        <span>Códigos para teste</span>
+        ${CODIGOS_TESTE.map(([codigo, rotulo]) => html`<button class="chip-teste" name="teste" value="${codigo}" title="${rotulo}">${codigo}</button>`)}
+      </div>
     </form>`;
 }
 
