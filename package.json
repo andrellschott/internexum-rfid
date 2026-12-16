@@ -1,0 +1,18 @@
+{
+  "name": "internexum-rfid",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Protótipo Internexum RFID em JavaScript puro (Express + SQLite do próprio Node)",
+  "type": "module",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "start": "node --disable-warning=ExperimentalWarning server.js",
+    "dev": "node --disable-warning=ExperimentalWarning --watch server.js",
+    "test": "node --disable-warning=ExperimentalWarning --test"
+  },
+  "dependencies": {
+    "express": "^4.21.2"
+  }
+}
