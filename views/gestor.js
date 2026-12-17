@@ -99,12 +99,16 @@ export function telaPosicoes({ itens, filtro, maquinas, tipos }) {
       ],
       p ? "Salvar" : "Cadastrar posição",
     );
+  // com tag já vinculada, a mesma opção troca a tag (ex.: tag perdida ou danificada)
   const vincular = (p) =>
     botaoModal({
-      rotulo: "Vincular tag",
-      rotuloAcessivel: `Vincular tag a ${p.nome}`,
-      titulo: "Vincular tag",
-      conteudo: html`<form method="post" action="/gestor/posicoes/${p.id}/tag" class="formulario">${leitorTag({ titulo: "Leia a tag a vincular" })}</form>`,
+      rotulo: p.tag ? "Trocar tag" : "Vincular tag",
+      rotuloAcessivel: `${p.tag ? "Trocar tag de" : "Vincular tag a"} ${p.nome}`,
+      titulo: p.tag ? "Trocar tag" : "Vincular tag",
+      conteudo: html`<form method="post" action="/gestor/posicoes/${p.id}/tag" class="formulario">
+        ${p.tag ? html`<p class="ajuda">Tag atual: <b>${p.tag}</b>. A nova tag substitui esta.</p>` : ""}
+        ${leitorTag({ titulo: p.tag ? "Leia a nova tag" : "Leia a tag a vincular" })}
+      </form>`,
     });
   // link para gravar na tag NFC: encostar o celular abre esta posição (o endereço completo é montado no navegador)
   const linkTag = (p) =>
@@ -121,7 +125,7 @@ export function telaPosicoes({ itens, filtro, maquinas, tipos }) {
     p.nome,
     botaoModal({ rotulo: "Editar", rotuloAcessivel: `Editar ${p.nome}`, titulo: "Editar posição", conteudo: form(p) }),
     linkTag(p),
-    p.tag ? "" : vincular(p),
+    vincular(p),
     botaoAlternar(`/gestor/posicoes/${p.id}/ativa`, p.ativa));
   return html`
     ${cabecalho({ titulo: "Posições", caminho: "Gestão / Posições", acao: botaoNovo("Nova posição", "Nova posição", form()) })}

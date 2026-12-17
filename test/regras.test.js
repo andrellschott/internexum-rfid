@@ -167,3 +167,10 @@ test("tipos da máquina: só os das posições dela e das peças já instaladas 
   r.registrarTroca({ posicaoId: pos, valor: "", tipoId: String(rol), pecaAtualEsperada: "" }, gestor);
   assert.deepEqual(r.tipos.daMaquina(torno).map((t) => t.nome), ["Fuso de esferas", "Rolamento 6205"]);
 });
+
+test("trocar a tag de uma posição que já tem tag", () => {
+  r.posicoes.vincularTag(1, "04:AA:00:01");
+  r.posicoes.vincularTag(1, "04:AA:00:02");
+  assert.equal(r.identificarTag("04AA0002").id, 1);
+  assert.equal(r.identificarTag("04AA0001").tipo, "desconhecida");
+});
