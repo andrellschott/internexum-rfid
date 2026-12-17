@@ -1,6 +1,9 @@
 // Esquema, migrações e dados de demonstração. Compartilhado pelo servidor (node:sqlite)
 // e pela versão estática (SQLite no navegador): recebe o banco já aberto.
 
+/** Tag NFC real usada como exemplo na demonstração (NTAG215): fica no Eixo principal (P-0001). */
+export const TAG_EXEMPLO = "04B74951D92A81";
+
 /** Cria as tabelas no banco e devolve transacao() e popularDemo() ligados a ele. */
 export function montarBanco(db, gerarHash) {
   db.exec(`
@@ -72,6 +75,12 @@ export function montarBanco(db, gerarHash) {
   if (!db.prepare("PRAGMA table_info(tipos)").all().some((c) => c.name === "codigo")) db.exec("ALTER TABLE tipos ADD COLUMN codigo TEXT");
   db.exec("CREATE UNIQUE INDEX IF NOT EXISTS tipos_codigo ON tipos(codigo) WHERE codigo IS NOT NULL");
 
+  // demonstração criada antes da tag de exemplo: o Eixo principal troca a tag fictícia pela real
+  db.prepare(
+    `UPDATE posicoes SET tag = ? WHERE codigo = 'P-0001' AND tag = '04A00001'
+       AND NOT EXISTS (SELECT 1 FROM posicoes WHERE tag = ?) AND NOT EXISTS (SELECT 1 FROM pecas WHERE tag = ?)`,
+  ).run(TAG_EXEMPLO, TAG_EXEMPLO, TAG_EXEMPLO);
+
   /** Executa fn numa transação: tudo ou nada. */
   function transacao(fn) {
     db.exec("BEGIN IMMEDIATE");
@@ -138,7 +147,7 @@ export function montarBanco(db, gerarHash) {
       let vez = 0;
       posicoes.forEach(([nome, mq, tp, temTag, instalacoes], i) => {
         const n = i + 1;
-        const posId = p.run(`P-${String(n).padStart(4, "0")}`, nome, maq[mq], tipo[tp], temTag ? `04A000${dois(n)}` : null).lastInsertRowid;
+        const posId = p.run(`P-${String(n).padStart(4, "0")}`, nome, maq[mq], tipo[tp], temTag ? (n === 1 ? TAG_EXEMPLO : `04A000${dois(n)}`) : null).lastInsertRowid;
         let anterior = null;
         for (const dias of instalacoes) {
           nPeca++;

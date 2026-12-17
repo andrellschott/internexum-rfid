@@ -15,3 +15,9 @@ test("demonstração tem todas as situações e só Instalação/Troca no histó
   assert.ok(r.resumo([]).trocasHoje >= 1);
   assert.ok(db.prepare("SELECT COUNT(*) n FROM usuarios WHERE papel = 'TECNICO'").get().n >= 2);
 });
+
+test("a tag NFC de exemplo (04:B7:49:51:D9:2A:81) abre o Eixo principal", () => {
+  const lido = r.identificarTag("04:B7:49:51:D9:2A:81");
+  assert.equal(lido.tipo, "posicao");
+  assert.equal(lido.codigo, "P-0001");
+});
