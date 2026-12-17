@@ -31,6 +31,11 @@ document.addEventListener("click", (e) => {
 // Partes que se ligam a elementos da página. A versão estática troca a página sem
 // recarregar e chama window.ativarPagina() de novo a cada troca.
 function ativarPagina() {
+  // link da tag NFC: endereço completo deste app (na versão estática, com "#")
+  for (const campo of document.querySelectorAll("[data-link-tag]")) {
+    const base = window.MODO_ESTATICO ? location.origin + location.pathname + "#" : location.origin;
+    campo.value = base + campo.dataset.linkTag;
+  }
   // ---------- leitor de tag (NFC no Chrome Android, ou código digitado) ----------
   for (const leitor of document.querySelectorAll("[data-leitor]")) {
     const botao = leitor.querySelector("[data-nfc]");
@@ -174,6 +179,21 @@ function ativarPagina() {
 }
 ativarPagina();
 window.ativarPagina = ativarPagina;
+
+// ---------- copiar (link da tag) ----------
+document.addEventListener("click", async (e) => {
+  const botao = e.target.closest("[data-copiar]");
+  if (!botao) return;
+  const campo = botao.parentElement.querySelector("input");
+  try {
+    await navigator.clipboard.writeText(campo.value);
+  } catch {
+    campo.select(); // sem permissão de copiar: deixa selecionado para copiar à mão
+    document.execCommand?.("copy");
+  }
+  botao.textContent = "Copiado";
+  setTimeout(() => (botao.textContent = "Copiar"), 2000);
+});
 
 // ---------- troca: flag "Peça não listada" troca a lista pelos campos da peça nova ----------
 document.addEventListener("change", (e) => {

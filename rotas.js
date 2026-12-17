@@ -12,7 +12,8 @@ import * as gestor from "./views/gestor.js";
  * entrar(res, id) e sair(res) gravam e apagam a sessão.
  */
 export function registrarRotas(app, { Router, entrar, sair }) {
-  const exigirLogin = (req, res, next) => (req.usuario ? next() : res.redirect("/login"));
+  // sem login: vai para o login e, depois de entrar, volta para onde estava (ex.: link gravado na tag)
+  const exigirLogin = (req, res, next) => (req.usuario ? next() : res.redirect(`/login?voltar=${encodeURIComponent(req.originalUrl)}`));
   const exigirGestor = (req, res, next) =>
     req.usuario?.papel === "GESTOR" ? next() : res.status(403).send(render(req, { titulo: "Acesso negado", conteudo: "Só o gestor acessa esta tela." }));
 
@@ -52,19 +53,25 @@ export function registrarRotas(app, { Router, entrar, sair }) {
 
   // ---------- login ----------
 
+  /** Só endereços internos do app (evita mandar para outro site depois do login). */
+  const destino = (v) => {
+    const s = um(v);
+    return s.startsWith("/") && !s.startsWith("//") && !s.startsWith("/login") ? s : "/painel";
+  };
+
   app.get("/login", (req, res) => {
-    if (req.usuario) return res.redirect("/painel");
-    res.send(render(req, { titulo: "Entrar", conteudo: telas.telaLogin({}) }));
+    if (req.usuario) return res.redirect(destino(req.query.voltar));
+    res.send(render(req, { titulo: "Entrar", conteudo: telas.telaLogin({ voltar: um(req.query.voltar) }) }));
   });
 
   app.post("/login", (req, res) => {
     const matricula = String(req.body.matricula ?? "").trim().toUpperCase();
     const u = db.prepare("SELECT * FROM usuarios WHERE matricula = ? AND ativo = 1").get(matricula);
     if (!u || !conferirSenha(String(req.body.senha ?? ""), u.senha)) {
-      return res.status(401).send(render(req, { titulo: "Entrar", conteudo: telas.telaLogin({ erro: "Matrícula ou senha incorretas.", matricula }) }));
+      return res.status(401).send(render(req, { titulo: "Entrar", conteudo: telas.telaLogin({ erro: "Matrícula ou senha incorretas.", matricula, voltar: um(req.body.voltar) }) }));
     }
     entrar(res, u.id);
-    res.redirect("/painel");
+    res.redirect(destino(req.body.voltar));
   });
 
   app.post("/sair", (req, res) => {
@@ -87,8 +94,9 @@ export function registrarRotas(app, { Router, entrar, sair }) {
 
   app.get("/ler", exigirLogin, (req, res) => res.send(render(req, { titulo: "Ler tag", conteudo: telas.telaLer({}) })));
 
-  app.post("/ler", exigirLogin, (req, res) => {
-    const lido = regras.identificarTag(req.body.teste || req.body.codigo); // "teste": botões de código de teste
+  /** Abre a posição da tag/código lido, ou volta ao Ler tag com o motivo. */
+  function abrirLeitura(req, res, valor) {
+    const lido = regras.identificarTag(valor);
     if (lido.tipo === "posicao") return res.redirect(`/posicao/${lido.id}`);
     if (lido.tipo === "peca" && lido.posicaoId) return res.redirect(`/posicao/${lido.posicaoId}`);
     const erro = {
@@ -97,7 +105,13 @@ export function registrarRotas(app, { Router, entrar, sair }) {
       desconhecida: `Tag ${lido.tag} não está cadastrada.${req.usuario.papel === "GESTOR" ? " Vincule-a a uma posição em Gestão / Posições." : ""}`,
     }[lido.tipo];
     res.send(render(req, { titulo: "Ler tag", conteudo: telas.telaLer({ erro }) }));
-  });
+  }
+
+  // "teste": botões de código de teste
+  app.post("/ler", exigirLogin, (req, res) => abrirLeitura(req, res, req.body.teste || req.body.codigo));
+
+  // link gravado na tag NFC: o celular abre /t/P-0001 (ou /t/<serial da tag>) e cai na posição
+  app.get("/t/:codigo", exigirLogin, (req, res) => abrirLeitura(req, res, req.params.codigo));
 
   function carregarPosicao(req, res) {
     const p = regras.detalhePosicao(Number(req.params.id));

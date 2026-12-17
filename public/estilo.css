@@ -311,6 +311,7 @@ a.cartao-movel:hover { background: var(--hover); }
 .leitor-ou::before, .leitor-ou::after { content: ""; flex: 1; height: 1px; background: var(--linha); }
 .leitor-digitar { display: flex; gap: 8px; width: 100%; }
 .leitor-digitar .campo { text-transform: uppercase; }
+.leitor-digitar .campo[data-link-tag] { text-transform: none; font-size: 13px; } /* link da tag: como é */
 .leitor-digitar .campo::placeholder { text-transform: none; }
 
 /* ---------- login ---------- */

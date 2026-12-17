@@ -5,6 +5,7 @@ import { Router, executar } from "./express.js";
 import { registrarRotas } from "../rotas.js";
 
 const SESSAO = "internexum-rfid:sessao";
+window.MODO_ESTATICO = true; // app.js monta o link da tag com "#"
 if (popularDemo()) salvar();
 
 const app = Router();

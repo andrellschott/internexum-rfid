@@ -5,13 +5,14 @@ import {
 } from "./componentes.js";
 import { ORDENS } from "../regras.js";
 
-export function telaLogin({ erro, matricula }) {
+export function telaLogin({ erro, matricula, voltar }) {
   return html`<div class="login">
     <img src="/logo-internexum.webp" alt="Internexum" class="login-logo" />
     <h1>Internexum RFID</h1>
     <p class="caminho">Controle de troca de peças</p>
     <form method="post" action="/login" class="cartao formulario">
       ${erro ? html`<p class="aviso erro" role="alert">${erro}</p>` : ""}
+      ${voltar ? html`<input type="hidden" name="voltar" value="${voltar}" />` : ""}
       <label>Matrícula<input class="campo" name="matricula" value="${matricula ?? ""}" autocomplete="username" required autofocus /></label>
       <label>Senha<input class="campo" type="password" name="senha" autocomplete="current-password" required /></label>
       <button class="botao primario largo">Entrar</button>

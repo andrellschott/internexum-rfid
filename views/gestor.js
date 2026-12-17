@@ -106,9 +106,21 @@ export function telaPosicoes({ itens, filtro, maquinas, tipos }) {
       titulo: "Vincular tag",
       conteudo: html`<form method="post" action="/gestor/posicoes/${p.id}/tag" class="formulario">${leitorTag({ titulo: "Leia a tag a vincular" })}</form>`,
     });
+  // link para gravar na tag NFC: encostar o celular abre esta posição (o endereço completo é montado no navegador)
+  const linkTag = (p) =>
+    botaoModal({
+      rotulo: "Link para a tag",
+      rotuloAcessivel: `Link para a tag de ${p.nome}`,
+      titulo: "Link para a tag",
+      conteudo: html`<div class="formulario">
+        <p class="ajuda">Grave este link na tag NFC da posição <b>${p.nome}</b> (${p.codigo}) como um registro de URL, por exemplo com o app NFC Tools. Ao encostar o celular na tag, ele abre esta posição.</p>
+        <div class="leitor-digitar"><input class="campo" readonly data-link-tag="/t/${p.codigo}" aria-label="Link para a tag" /><button type="button" class="botao secundario" data-copiar>Copiar</button></div>
+      </div>`,
+    });
   const acoesDe = (p) => acoes(
     p.nome,
     botaoModal({ rotulo: "Editar", rotuloAcessivel: `Editar ${p.nome}`, titulo: "Editar posição", conteudo: form(p) }),
+    linkTag(p),
     p.tag ? "" : vincular(p),
     botaoAlternar(`/gestor/posicoes/${p.id}/ativa`, p.ativa));
   return html`
